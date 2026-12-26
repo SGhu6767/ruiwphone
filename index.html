@@ -1,0 +1,858 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuiwPhone 2.0</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  background:#242424;
+  font-family:Arial,"Microsoft YaHei",sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100dvh;
+}
+
+button,input,textarea{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.phone{
+  width:390px;
+  height:844px;
+  max-width:100%;
+  max-height:100dvh;
+  background:#f5efdf;
+  border-radius:36px;
+  position:relative;
+  overflow:hidden;
+}
+
+.status{
+  height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding:0 22px;
+  gap:8px;
+  color:#222;
+  font-weight:bold;
+}
+
+.battery{
+  width:23px;
+  height:12px;
+  border:1.5px solid #222;
+  border-radius:3px;
+  padding:1px;
+  position:relative;
+}
+
+.battery::before{
+  content:"";
+  display:block;
+  background:#222;
+  width:85%;
+  height:100%;
+}
+
+.battery::after{
+  content:"";
+  position:absolute;
+  right:-4px;
+  top:2px;
+  width:2px;
+  height:5px;
+  background:#222;
+}
+
+.apps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:24px 8px;
+  padding:22px 16px;
+  position:absolute;
+  top:52px;
+  bottom:28px;
+  left:0;
+  right:0;
+  overflow-y:auto;
+  align-content:start;
+}
+
+.app{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  cursor:pointer;
+  color:#222;
+  font-size:12px;
+  text-align:center;
+  border:0;
+  background:transparent;
+  min-width:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.app span{
+  overflow-wrap:anywhere;
+}
+
+.icon{
+  width:60px;
+  height:60px;
+  max-width:100%;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  font-size:29px;
+  box-shadow:0 3px 8px #0002;
+  transition:transform .15s;
+}
+
+.snake{
+  background:#68ba69;
+}
+
+.draw{
+  background:linear-gradient(135deg,#ffcf70,#ff776c);
+}
+
+.key{
+  background:linear-gradient(135deg,#5359ab,#9c6ce0);
+}
+
+.studio{
+  background:linear-gradient(135deg,#4568dc,#9c45dc);
+}
+
+.custom{
+  background:linear-gradient(135deg,#53b9d1,#8b7fe8);
+}
+
+.app:active .icon{
+  transform:scale(.9);
+}
+
+#backBar{
+  position:absolute;
+  top:52px;
+  left:0;
+  width:100%;
+  height:48px;
+  display:none;
+  align-items:center;
+  padding:0 15px;
+  background:#f5efdf;
+  gap:10px;
+}
+
+#backBar button{
+  border:0;
+  background:#e3dccd;
+  color:#222;
+  border-radius:12px;
+  padding:8px 15px;
+  font-size:15px;
+}
+
+#appTitle{
+  font-size:15px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#viewer{
+  position:absolute;
+  top:100px;
+  left:0;
+  width:100%;
+  height:calc(100% - 128px);
+  border:0;
+  background:white;
+  display:none;
+}
+
+.home{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:28px;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  z-index:5;
+  background:#f5efdf;
+}
+
+.bar{
+  width:120px;
+  height:5px;
+  background:#222;
+  border-radius:10px;
+}
+
+/* Ruiw Studio */
+#studioPage{
+  position:absolute;
+  top:100px;
+  bottom:28px;
+  left:0;
+  right:0;
+  overflow-y:auto;
+  display:none;
+  background:#f8f7fc;
+  color:#222;
+  padding:16px;
+}
+
+.studioHeader{
+  padding:18px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#4568dc,#9c45dc);
+  color:white;
+  margin-bottom:18px;
+}
+
+.studioHeader h2{
+  font-size:23px;
+  margin-bottom:6px;
+}
+
+.studioHeader p{
+  font-size:13px;
+  opacity:.9;
+}
+
+.field{
+  margin-bottom:14px;
+}
+
+.field label{
+  display:block;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+
+.field input,
+.field textarea{
+  width:100%;
+  border:1px solid #d4d0e0;
+  border-radius:10px;
+  padding:10px;
+  outline:none;
+  background:white;
+  color:#222;
+}
+
+.field input:focus,
+.field textarea:focus{
+  border-color:#7656d6;
+}
+
+#htmlCode{
+  height:230px;
+  resize:vertical;
+  background:#171923;
+  color:#d8c9ff;
+  font-family:Consolas,monospace;
+  font-size:13px;
+  line-height:1.5;
+  tab-size:2;
+}
+
+.iconChoices{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.iconChoices button{
+  border:2px solid transparent;
+  background:#eae7f4;
+  border-radius:10px;
+  padding:7px;
+  font-size:23px;
+}
+
+.iconChoices button.selected{
+  border-color:#7656d6;
+  background:#ddd4ff;
+}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:15px;
+}
+
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  background:#e7e3f2;
+  color:#282038;
+}
+
+.primary{
+  background:#7054d9;
+  color:white;
+}
+
+.danger{
+  background:#ffe0e0;
+  color:#a32626;
+}
+
+#preview{
+  width:100%;
+  height:260px;
+  border:1px solid #ccc;
+  border-radius:12px;
+  background:white;
+  display:none;
+  margin-bottom:15px;
+}
+
+#appList{
+  margin-top:12px;
+}
+
+.listItem{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  background:white;
+  border:1px solid #e0dceb;
+  border-radius:12px;
+  margin-bottom:8px;
+}
+
+.listItem .emoji{
+  font-size:25px;
+}
+
+.listItem .name{
+  flex:1;
+  overflow-wrap:anywhere;
+}
+
+.listItem button{
+  padding:7px 9px;
+  font-size:12px;
+}
+
+#message{
+  font-size:13px;
+  margin:8px 0;
+  color:#6244bd;
+}
+
+#cancelEdit{
+  display:none;
+}
+
+@media(max-width:500px){
+  .phone{
+    width:100%;
+    height:100dvh;
+    border-radius:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+  <div class="status">
+    <span>▂▃▅▇</span>
+    <div class="battery"></div>
+    <span id="clock">00:00</span>
+  </div>
+
+  <!-- 桌面 -->
+  <div class="apps" id="desktop">
+
+    <button class="app" onclick="openApp('snake.html','贪吃蛇')">
+      <div class="icon snake">🐍</div>
+      <span>贪吃蛇</span>
+    </button>
+
+    <button class="app" onclick="openApp('draw.html','DRAW')">
+      <div class="icon draw">🎨</div>
+      <span>DRAW</span>
+    </button>
+
+    <button class="app" onclick="openApp('key.html','密钥输入')">
+      <div class="icon key">🔑</div>
+      <span>密钥输入</span>
+    </button>
+
+    <button class="app" onclick="openStudio()">
+      <div class="icon studio">💻</div>
+      <span>Ruiw Studio</span>
+    </button>
+
+    <!-- 自定义软件 -->
+    <div id="customApps" style="display:contents"></div>
+
+  </div>
+
+  <!-- 返回栏 -->
+  <div id="backBar">
+    <button onclick="goHome()">← 返回桌面</button>
+    <span id="appTitle"></span>
+  </div>
+
+  <!-- 普通软件窗口 -->
+  <iframe
+    id="viewer"
+    title="RuiwPhone 应用"
+    sandbox="allow-scripts allow-forms allow-modals">
+  </iframe>
+
+  <!-- Ruiw Studio -->
+  <section id="studioPage">
+
+    <div class="studioHeader">
+      <h2>💻 Ruiw Studio</h2>
+      <p>HTML 应用开发中心 · v1.0</p>
+    </div>
+
+    <div class="field">
+      <label for="appName">软件名称</label>
+      <input id="appName" maxlength="24"
+        placeholder="例如：Ruiw 计算器">
+    </div>
+
+    <div class="field">
+      <label>软件图标</label>
+      <div class="iconChoices" id="iconChoices"></div>
+    </div>
+
+    <div class="field">
+      <label for="htmlCode">HTML 源代码</label>
+      <textarea id="htmlCode"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="previewApp()">
+        👁️ 预览
+      </button>
+
+      <button class="btn primary" id="installBtn"
+        onclick="installApp()">
+        📥 安装软件
+      </button>
+
+      <button class="btn" id="cancelEdit"
+        onclick="resetEditor()">
+        取消编辑
+      </button>
+    </div>
+
+    <iframe id="preview"
+      title="软件预览"
+      sandbox="allow-scripts allow-forms allow-modals">
+    </iframe>
+
+    <div id="message"></div>
+
+    <hr style="border:0;border-top:1px solid #ddd;margin:18px 0">
+
+    <h3>已安装的软件</h3>
+    <div id="appList"></div>
+
+  </section>
+
+  <!-- 底部导航 -->
+  <div class="home" onclick="goHome()">
+    <div class="bar"></div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "ruiwphone_custom_apps_v1";
+
+const icons = [
+  "📱","🎮","🧮","🎵","🎨","🐱",
+  "🚀","💻","⭐","🌐","📷","🍔",
+  "📚","🔧","🎲","💬","🧩","🦄"
+];
+
+let selectedIcon = "📱";
+let editingId = null;
+let customApps = [];
+
+const template = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的软件</title>
+<style>
+body{
+  font-family:Arial,sans-serif;
+  text-align:center;
+  background:#f5f0ff;
+  padding:30px 15px;
+}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 20px;
+  background:#7054d9;
+  color:white;
+  font-size:16px;
+}
+</style>
+</head>
+<body>
+<h1>Hello RuiwPhone!</h1>
+<p>这是我制作的软件！</p>
+<br>
+<button onclick="alert('运行成功！')">
+  点击我
+</button>
+</body>
+</html>`;
+
+function updateClock(){
+  const now = new Date();
+  $("clock").textContent =
+    String(now.getHours()).padStart(2,"0") + ":" +
+    String(now.getMinutes()).padStart(2,"0");
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+/* 读取本地软件 */
+function loadApps(){
+  try{
+    const data = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+    customApps = Array.isArray(data) ? data : [];
+  }catch(e){
+    customApps = [];
+  }
+}
+
+/* 保存本地软件 */
+function saveApps(next){
+  try{
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(next)
+    );
+    customApps = next;
+    return true;
+  }catch(e){
+    alert("保存失败，可能是浏览器存储空间不足。");
+    return false;
+  }
+}
+
+/* 打开应用窗口 */
+function showWindow(title){
+  $("desktop").style.display = "none";
+  $("backBar").style.display = "flex";
+  $("appTitle").textContent = title;
+}
+
+/* 打开原有软件 */
+function openApp(file,title){
+  showWindow(title);
+
+  $("studioPage").style.display = "none";
+  $("viewer").removeAttribute("srcdoc");
+  $("viewer").src = file;
+  $("viewer").style.display = "block";
+}
+
+/* 打开自定义软件 */
+function openCustomApp(id){
+  const app = customApps.find(a => a.id === id);
+  if(!app) return;
+
+  showWindow(app.name);
+
+  $("studioPage").style.display = "none";
+  $("viewer").removeAttribute("src");
+  $("viewer").srcdoc = app.html;
+  $("viewer").style.display = "block";
+}
+
+/* 打开开发中心 */
+function openStudio(){
+  showWindow("Ruiw Studio");
+
+  $("viewer").style.display = "none";
+  $("studioPage").style.display = "block";
+  $("studioPage").scrollTop = 0;
+
+  renderIcons();
+  renderAppList();
+}
+
+/* 返回桌面 */
+function goHome(){
+  $("viewer").style.display = "none";
+  $("viewer").removeAttribute("srcdoc");
+  $("viewer").src = "about:blank";
+
+  $("preview").style.display = "none";
+  $("preview").removeAttribute("srcdoc");
+
+  $("studioPage").style.display = "none";
+  $("backBar").style.display = "none";
+  $("desktop").style.display = "grid";
+
+  renderDesktop();
+}
+
+/* 图标选择 */
+function renderIcons(){
+  const area = $("iconChoices");
+  area.replaceChildren();
+
+  icons.forEach(emoji => {
+    const btn = document.createElement("button");
+    btn.textContent = emoji;
+
+    if(emoji === selectedIcon){
+      btn.classList.add("selected");
+    }
+
+    btn.onclick = () => {
+      selectedIcon = emoji;
+      renderIcons();
+    };
+
+    area.appendChild(btn);
+  });
+}
+
+/* 刷新桌面 */
+function renderDesktop(){
+  const area = $("customApps");
+  area.replaceChildren();
+
+  customApps.forEach(app => {
+    const btn = document.createElement("button");
+    btn.className = "app";
+
+    const icon = document.createElement("div");
+    icon.className = "icon custom";
+    icon.textContent = app.icon;
+
+    const name = document.createElement("span");
+    name.textContent = app.name;
+
+    btn.append(icon,name);
+    btn.onclick = () => openCustomApp(app.id);
+
+    area.appendChild(btn);
+  });
+}
+
+/* 预览软件 */
+function previewApp(){
+  const code = $("htmlCode").value.trim();
+
+  if(!code){
+    $("message").textContent = "请先输入 HTML 代码。";
+    return;
+  }
+
+  $("preview").srcdoc = code;
+  $("preview").style.display = "block";
+  $("message").textContent = "预览已打开。";
+
+  $("preview").scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+}
+
+/* 安装或更新软件 */
+function installApp(){
+  const name = $("appName").value.trim();
+  const html = $("htmlCode").value.trim();
+
+  if(!name){
+    $("message").textContent = "请先输入软件名称。";
+    return;
+  }
+
+  if(!html){
+    $("message").textContent = "请先输入 HTML 代码。";
+    return;
+  }
+
+  const app = {
+    id: editingId || (
+      Date.now().toString(36) +
+      Math.random().toString(36).slice(2)
+    ),
+    name,
+    icon:selectedIcon,
+    html
+  };
+
+  const next = editingId
+    ? customApps.map(a => a.id === editingId ? app : a)
+    : [...customApps,app];
+
+  const wasEditing = editingId !== null;
+
+  if(!saveApps(next)) return;
+
+  renderDesktop();
+  renderAppList();
+  resetEditor();
+
+  $("message").textContent = wasEditing
+    ? "软件更新成功！"
+    : "安装成功！返回桌面即可打开。";
+}
+
+/* 已安装软件列表 */
+function renderAppList(){
+  const area = $("appList");
+  area.replaceChildren();
+
+  if(customApps.length === 0){
+    const p = document.createElement("p");
+    p.textContent = "还没有安装自定义软件。";
+    p.style.color = "#777";
+    p.style.fontSize = "13px";
+    area.appendChild(p);
+    return;
+  }
+
+  customApps.forEach(app => {
+    const row = document.createElement("div");
+    row.className = "listItem";
+
+    const icon = document.createElement("span");
+    icon.className = "emoji";
+    icon.textContent = app.icon;
+
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = app.name;
+
+    const edit = document.createElement("button");
+    edit.className = "btn";
+    edit.textContent = "编辑";
+    edit.onclick = () => editApp(app.id);
+
+    const del = document.createElement("button");
+    del.className = "btn danger";
+    del.textContent = "卸载";
+    del.onclick = () => deleteApp(app.id);
+
+    row.append(icon,name,edit,del);
+    area.appendChild(row);
+  });
+}
+
+/* 编辑软件 */
+function editApp(id){
+  const app = customApps.find(a => a.id === id);
+  if(!app) return;
+
+  editingId = id;
+  selectedIcon = app.icon;
+
+  $("appName").value = app.name;
+  $("htmlCode").value = app.html;
+  $("installBtn").textContent = "💾 保存修改";
+  $("cancelEdit").style.display = "inline-block";
+  $("message").textContent = "正在编辑：" + app.name;
+
+  $("preview").style.display = "none";
+  $("preview").removeAttribute("srcdoc");
+
+  renderIcons();
+  $("studioPage").scrollTop = 0;
+}
+
+/* 卸载软件 */
+function deleteApp(id){
+  const app = customApps.find(a => a.id === id);
+  if(!app) return;
+
+  if(!confirm("确定卸载「" + app.name + "」吗？")){
+    return;
+  }
+
+  const next = customApps.filter(a => a.id !== id);
+
+  if(!saveApps(next)) return;
+
+  if(editingId === id){
+    resetEditor();
+  }
+
+  renderDesktop();
+  renderAppList();
+  $("message").textContent = "软件已卸载。";
+}
+
+/* 重置编辑器 */
+function resetEditor(){
+  editingId = null;
+  selectedIcon = "📱";
+
+  $("appName").value = "";
+  $("htmlCode").value = template;
+
+  $("installBtn").textContent = "📥 安装软件";
+  $("cancelEdit").style.display = "none";
+
+  $("preview").style.display = "none";
+  $("preview").removeAttribute("srcdoc");
+
+  $("message").textContent = "";
+  renderIcons();
+}
+
+/* 初始化 */
+loadApps();
+resetEditor();
+renderDesktop();
+renderAppList();
+</script>
+
+</body>
+</html>

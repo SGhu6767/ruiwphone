@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密钥输入</title>
+<style>
+body{
+  background:#151520;
+  color:#eee;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:20px;
+}
+h2{margin-top:45px}
+input{
+  width:85%;
+  padding:14px;
+  border:1px solid #777;
+  background:#242434;
+  color:#fff;
+  border-radius:10px;
+  font-size:18px;
+  text-align:center;
+}
+button{
+  margin:15px;
+  padding:12px 28px;
+  border:0;
+  border-radius:10px;
+  background:#7856df;
+  color:white;
+  font-size:16px;
+}
+video{
+  width:100%;
+  margin-top:20px;
+  border-radius:10px;
+}
+#msg{color:#b7a2ff}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2>🔐 密钥输入</h2>
+  <p>请输入十六进制密钥</p>
+
+  <input id="key" placeholder="请输入密钥"
+         autocomplete="off">
+  <br>
+  <button onclick="unlock()">验证密钥</button>
+  <p id="msg"></p>
+</div>
+
+<div id="player" hidden>
+  <h3>验证成功</h3>
+  <video id="video" controls playsinline></video>
+</div>
+
+<script>
+const SECRET = "67756F6C697261";
+const VIDEO = "video.mp4";
+
+function unlock(){
+  const value = document.getElementById("key")
+    .value.trim().toUpperCase();
+
+  const msg = document.getElementById("msg");
+
+  if(value === SECRET){
+    document.getElementById("login").hidden = true;
+    document.getElementById("player").hidden = false;
+
+    const video = document.getElementById("video");
+    video.src = VIDEO;
+    video.play().catch(()=>{});
+  }else{
+    msg.textContent = "密钥错误，拒绝访问。";
+  }
+}
+
+document.getElementById("key").addEventListener("keydown", e=>{
+  if(e.key === "Enter") unlock();
+});
+</script>
+
+</body>
+</html>

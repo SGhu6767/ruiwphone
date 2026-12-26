@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRAW</title>
+<style>
+body{
+  margin:0;
+  background:#f3f3f3;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+h2{margin:12px}
+.tools{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+}
+canvas{
+  width:94%;
+  height:55vh;
+  background:white;
+  border-radius:10px;
+  box-shadow:0 2px 8px #0002;
+  touch-action:none;
+}
+button{
+  padding:8px 15px;
+  border:0;
+  border-radius:10px;
+  background:#ddd;
+}
+</style>
+</head>
+<body>
+<h2>🎨 DRAW</h2>
+
+<div class="tools">
+  <input type="color" id="color" value="#000000">
+  <input type="range" id="size" min="1" max="40" value="5">
+  <button onclick="clearCanvas()">清空</button>
+</div>
+
+<canvas id="board" width="800" height="1200"></canvas>
+
+<script>
+const c=document.getElementById("board");
+const ctx=c.getContext("2d");
+let drawing=false;
+
+function pos(e){
+  const r=c.getBoundingClientRect();
+  return {
+    x:(e.clientX-r.left)*c.width/r.width,
+    y:(e.clientY-r.top)*c.height/r.height
+  };
+}
+
+c.onpointerdown=e=>{
+  drawing=true;
+  c.setPointerCapture(e.pointerId);
+  const p=pos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+  ctx.lineTo(p.x+.01,p.y+.01);
+  ctx.strokeStyle=document.getElementById("color").value;
+  ctx.lineWidth=Number(document.getElementById("size").value);
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.stroke();
+};
+
+c.onpointermove=e=>{
+  if(!drawing)return;
+  const p=pos(e);
+  ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+};
+
+c.onpointerup=()=>drawing=false;
+c.onpointercancel=()=>drawing=false;
+
+function clearCanvas(){
+  ctx.clearRect(0,0,c.width,c.height);
+}
+</script>
+</body>
+</html>

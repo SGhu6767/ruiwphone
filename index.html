@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RuiwPhone 2.0</title>
+<title>RuiwPhone 3.0 Fold</title>
 
 <style>
 *{
@@ -20,6 +20,7 @@ body{
   justify-content:center;
   align-items:center;
   height:100dvh;
+  overflow:hidden;
 }
 
 button,input,textarea{
@@ -30,19 +31,31 @@ button{
   cursor:pointer;
 }
 
+/* 手机主体 */
 .phone{
-  width:390px;
-  height:844px;
-  max-width:100%;
-  max-height:100dvh;
+  width:min(390px,100vw);
+  height:min(844px,100dvh);
   background:#f5efdf;
   border-radius:36px;
   position:relative;
   overflow:hidden;
+  box-shadow:0 15px 60px #0006;
+  transition:
+    width .45s ease,
+    height .45s ease,
+    border-radius .4s ease;
 }
 
+/* 折叠屏展开 */
+.phone.unfolded{
+  width:min(1100px,100vw);
+  height:min(650px,100dvh);
+  border-radius:20px;
+}
+
+/* 状态栏 */
 .status{
-  height:52px;
+  height:42px;
   display:flex;
   align-items:center;
   justify-content:flex-end;
@@ -79,14 +92,15 @@ button{
   background:#222;
 }
 
+/* 桌面 */
 .apps{
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:24px 8px;
   padding:22px 16px;
   position:absolute;
-  top:52px;
-  bottom:28px;
+  top:42px;
+  bottom:32px;
   left:0;
   right:0;
   overflow-y:auto;
@@ -98,7 +112,6 @@ button{
   flex-direction:column;
   align-items:center;
   gap:7px;
-  cursor:pointer;
   color:#222;
   font-size:12px;
   text-align:center;
@@ -145,12 +158,13 @@ button{
 }
 
 .app:active .icon{
-  transform:scale(.9);
+  transform:scale(.88);
 }
 
+/* 应用顶部栏 */
 #backBar{
   position:absolute;
-  top:52px;
+  top:42px;
   left:0;
   width:100%;
   height:48px;
@@ -167,7 +181,7 @@ button{
   color:#222;
   border-radius:12px;
   padding:8px 15px;
-  font-size:15px;
+  font-size:14px;
 }
 
 #appTitle{
@@ -180,25 +194,27 @@ button{
 
 #viewer{
   position:absolute;
-  top:100px;
+  top:90px;
   left:0;
   width:100%;
-  height:calc(100% - 128px);
+  height:calc(100% - 122px);
   border:0;
   background:white;
   display:none;
 }
 
+/* 底部折叠横条 */
 .home{
   position:absolute;
   bottom:0;
   width:100%;
-  height:28px;
+  height:32px;
   display:grid;
   place-items:center;
   cursor:pointer;
-  z-index:5;
+  z-index:10;
   background:#f5efdf;
+  border:0;
 }
 
 .bar{
@@ -206,13 +222,39 @@ button{
   height:5px;
   background:#222;
   border-radius:10px;
+  transition:width .2s;
+}
+
+.home:active .bar{
+  width:85px;
+}
+
+.unfolded .bar{
+  width:160px;
+}
+
+/* 折叠提示 */
+#foldHint{
+  display:none;
+  position:absolute;
+  bottom:36px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:6px 12px;
+  border-radius:20px;
+  background:#222b;
+  color:white;
+  font-size:12px;
+  white-space:nowrap;
+  pointer-events:none;
+  z-index:11;
 }
 
 /* Ruiw Studio */
 #studioPage{
   position:absolute;
-  top:100px;
-  bottom:28px;
+  top:90px;
+  bottom:32px;
   left:0;
   right:0;
   overflow-y:auto;
@@ -237,7 +279,6 @@ button{
 
 .studioHeader p{
   font-size:13px;
-  opacity:.9;
 }
 
 .field{
@@ -262,11 +303,6 @@ button{
   color:#222;
 }
 
-.field input:focus,
-.field textarea:focus{
-  border-color:#7656d6;
-}
-
 #htmlCode{
   height:230px;
   resize:vertical;
@@ -275,7 +311,6 @@ button{
   font-family:Consolas,monospace;
   font-size:13px;
   line-height:1.5;
-  tab-size:2;
 }
 
 .iconChoices{
@@ -371,9 +406,26 @@ button{
   display:none;
 }
 
-@media(max-width:500px){
+/* 横屏应用布局 */
+@media (orientation:landscape){
+  .phone.unfolded{
+    width:100vw;
+    height:100dvh;
+    border-radius:0;
+  }
+}
+
+@media (max-width:500px){
   .phone{
-    width:100%;
+    width:100vw;
+    height:100dvh;
+    border-radius:0;
+  }
+}
+
+@media (max-width:500px) and (orientation:portrait){
+  .phone.unfolded{
+    width:100vw;
     height:100dvh;
     border-radius:0;
   }
@@ -383,7 +435,7 @@ button{
 
 <body>
 
-<div class="phone">
+<div class="phone" id="phone">
 
   <div class="status">
     <span>▂▃▅▇</span>
@@ -394,17 +446,20 @@ button{
   <!-- 桌面 -->
   <div class="apps" id="desktop">
 
-    <button class="app" onclick="openApp('snake.html','贪吃蛇')">
+    <button class="app"
+      onclick="openApp('snake.html','贪吃蛇')">
       <div class="icon snake">🐍</div>
       <span>贪吃蛇</span>
     </button>
 
-    <button class="app" onclick="openApp('draw.html','DRAW')">
+    <button class="app"
+      onclick="openApp('draw.html','DRAW')">
       <div class="icon draw">🎨</div>
       <span>DRAW</span>
     </button>
 
-    <button class="app" onclick="openApp('key.html','密钥输入')">
+    <button class="app"
+      onclick="openApp('key.html','密钥输入')">
       <div class="icon key">🔑</div>
       <span>密钥输入</span>
     </button>
@@ -414,20 +469,18 @@ button{
       <span>Ruiw Studio</span>
     </button>
 
-    <!-- 自定义软件 -->
     <div id="customApps" style="display:contents"></div>
 
   </div>
 
   <!-- 返回栏 -->
   <div id="backBar">
-    <button onclick="goHome()">← 返回桌面</button>
+    <button onclick="goHome()">← 折叠返回</button>
     <span id="appTitle"></span>
   </div>
 
-  <!-- 普通软件窗口 -->
-  <iframe
-    id="viewer"
+  <!-- 应用窗口 -->
+  <iframe id="viewer"
     title="RuiwPhone 应用"
     sandbox="allow-scripts allow-forms allow-modals">
   </iframe>
@@ -437,7 +490,7 @@ button{
 
     <div class="studioHeader">
       <h2>💻 Ruiw Studio</h2>
-      <p>HTML 应用开发中心 · v1.0</p>
+      <p>HTML 应用开发中心 · Fold Edition</p>
     </div>
 
     <div class="field">
@@ -460,6 +513,7 @@ button{
     </div>
 
     <div class="actions">
+
       <button class="btn" onclick="previewApp()">
         👁️ 预览
       </button>
@@ -473,6 +527,7 @@ button{
         onclick="resetEditor()">
         取消编辑
       </button>
+
     </div>
 
     <iframe id="preview"
@@ -489,10 +544,14 @@ button{
 
   </section>
 
-  <!-- 底部导航 -->
-  <div class="home" onclick="goHome()">
+  <div id="foldHint">点击底部横条折叠</div>
+
+  <!-- 底部折叠横条 -->
+  <button class="home" id="homeBar"
+    onclick="goHome()"
+    aria-label="折叠并返回桌面">
     <div class="bar"></div>
-  </div>
+  </button>
 
 </div>
 
@@ -510,7 +569,9 @@ const icons = [
 let selectedIcon = "📱";
 let editingId = null;
 let customApps = [];
+let unfolded = false;
 
+/* 默认应用模板 */
 const template = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -544,6 +605,7 @@ button{
 </body>
 </html>`;
 
+/* 时钟 */
 function updateClock(){
   const now = new Date();
   $("clock").textContent =
@@ -554,45 +616,95 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 
+/* =========================
+   Fold 折叠屏系统
+========================= */
+
+function unfoldPhone(){
+  unfolded = true;
+
+  $("phone").classList.add("unfolded");
+  $("foldHint").style.display = "block";
+
+  $("homeBar").setAttribute(
+    "aria-label","折叠并返回桌面"
+  );
+
+  /* 支持的设备尝试锁定横屏 */
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      const result = screen.orientation.lock("landscape");
+
+      if(result && result.catch){
+        result.catch(()=>{});
+      }
+    }
+  }catch(e){}
+
+  window.dispatchEvent(new Event("resize"));
+}
+
+function foldPhone(){
+  unfolded = false;
+
+  $("phone").classList.remove("unfolded");
+  $("foldHint").style.display = "none";
+
+  try{
+    if(screen.orientation && screen.orientation.unlock){
+      screen.orientation.unlock();
+    }
+  }catch(e){}
+
+  window.dispatchEvent(new Event("resize"));
+}
+
 /* 读取本地软件 */
 function loadApps(){
   try{
     const data = JSON.parse(
       localStorage.getItem(STORAGE_KEY) || "[]"
     );
+
     customApps = Array.isArray(data) ? data : [];
+
   }catch(e){
     customApps = [];
   }
 }
 
-/* 保存本地软件 */
+/* 保存软件 */
 function saveApps(next){
   try{
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify(next)
     );
+
     customApps = next;
     return true;
+
   }catch(e){
     alert("保存失败，可能是浏览器存储空间不足。");
     return false;
   }
 }
 
-/* 打开应用窗口 */
+/* 显示应用窗口 */
 function showWindow(title){
   $("desktop").style.display = "none";
   $("backBar").style.display = "flex";
   $("appTitle").textContent = title;
+
+  unfoldPhone();
 }
 
-/* 打开原有软件 */
+/* 打开内置软件 */
 function openApp(file,title){
   showWindow(title);
 
   $("studioPage").style.display = "none";
+
   $("viewer").removeAttribute("srcdoc");
   $("viewer").src = file;
   $("viewer").style.display = "block";
@@ -600,18 +712,20 @@ function openApp(file,title){
 
 /* 打开自定义软件 */
 function openCustomApp(id){
-  const app = customApps.find(a => a.id === id);
+  const app = customApps.find(a=>a.id===id);
+
   if(!app) return;
 
   showWindow(app.name);
 
   $("studioPage").style.display = "none";
+
   $("viewer").removeAttribute("src");
   $("viewer").srcdoc = app.html;
   $("viewer").style.display = "block";
 }
 
-/* 打开开发中心 */
+/* 打开 Studio */
 function openStudio(){
   showWindow("Ruiw Studio");
 
@@ -623,7 +737,7 @@ function openStudio(){
   renderAppList();
 }
 
-/* 返回桌面 */
+/* 返回桌面并折叠 */
 function goHome(){
   $("viewer").style.display = "none";
   $("viewer").removeAttribute("srcdoc");
@@ -636,6 +750,7 @@ function goHome(){
   $("backBar").style.display = "none";
   $("desktop").style.display = "grid";
 
+  foldPhone();
   renderDesktop();
 }
 
@@ -644,15 +759,15 @@ function renderIcons(){
   const area = $("iconChoices");
   area.replaceChildren();
 
-  icons.forEach(emoji => {
+  icons.forEach(emoji=>{
     const btn = document.createElement("button");
     btn.textContent = emoji;
 
-    if(emoji === selectedIcon){
+    if(emoji===selectedIcon){
       btn.classList.add("selected");
     }
 
-    btn.onclick = () => {
+    btn.onclick = ()=>{
       selectedIcon = emoji;
       renderIcons();
     };
@@ -666,7 +781,7 @@ function renderDesktop(){
   const area = $("customApps");
   area.replaceChildren();
 
-  customApps.forEach(app => {
+  customApps.forEach(app=>{
     const btn = document.createElement("button");
     btn.className = "app";
 
@@ -678,7 +793,7 @@ function renderDesktop(){
     name.textContent = app.name;
 
     btn.append(icon,name);
-    btn.onclick = () => openCustomApp(app.id);
+    btn.onclick = ()=>openCustomApp(app.id);
 
     area.appendChild(btn);
   });
@@ -719,7 +834,7 @@ function installApp(){
   }
 
   const app = {
-    id: editingId || (
+    id:editingId || (
       Date.now().toString(36) +
       Math.random().toString(36).slice(2)
     ),
@@ -729,10 +844,10 @@ function installApp(){
   };
 
   const next = editingId
-    ? customApps.map(a => a.id === editingId ? app : a)
+    ? customApps.map(a=>a.id===editingId?app:a)
     : [...customApps,app];
 
-  const wasEditing = editingId !== null;
+  const wasEditing = editingId!==null;
 
   if(!saveApps(next)) return;
 
@@ -750,7 +865,7 @@ function renderAppList(){
   const area = $("appList");
   area.replaceChildren();
 
-  if(customApps.length === 0){
+  if(customApps.length===0){
     const p = document.createElement("p");
     p.textContent = "还没有安装自定义软件。";
     p.style.color = "#777";
@@ -759,7 +874,7 @@ function renderAppList(){
     return;
   }
 
-  customApps.forEach(app => {
+  customApps.forEach(app=>{
     const row = document.createElement("div");
     row.className = "listItem";
 
@@ -774,12 +889,12 @@ function renderAppList(){
     const edit = document.createElement("button");
     edit.className = "btn";
     edit.textContent = "编辑";
-    edit.onclick = () => editApp(app.id);
+    edit.onclick = ()=>editApp(app.id);
 
     const del = document.createElement("button");
     del.className = "btn danger";
     del.textContent = "卸载";
-    del.onclick = () => deleteApp(app.id);
+    del.onclick = ()=>deleteApp(app.id);
 
     row.append(icon,name,edit,del);
     area.appendChild(row);
@@ -788,7 +903,8 @@ function renderAppList(){
 
 /* 编辑软件 */
 function editApp(id){
-  const app = customApps.find(a => a.id === id);
+  const app = customApps.find(a=>a.id===id);
+
   if(!app) return;
 
   editingId = id;
@@ -796,6 +912,7 @@ function editApp(id){
 
   $("appName").value = app.name;
   $("htmlCode").value = app.html;
+
   $("installBtn").textContent = "💾 保存修改";
   $("cancelEdit").style.display = "inline-block";
   $("message").textContent = "正在编辑：" + app.name;
@@ -809,23 +926,25 @@ function editApp(id){
 
 /* 卸载软件 */
 function deleteApp(id){
-  const app = customApps.find(a => a.id === id);
+  const app = customApps.find(a=>a.id===id);
+
   if(!app) return;
 
-  if(!confirm("确定卸载「" + app.name + "」吗？")){
+  if(!confirm("确定卸载「"+app.name+"」吗？")){
     return;
   }
 
-  const next = customApps.filter(a => a.id !== id);
+  const next = customApps.filter(a=>a.id!==id);
 
   if(!saveApps(next)) return;
 
-  if(editingId === id){
+  if(editingId===id){
     resetEditor();
   }
 
   renderDesktop();
   renderAppList();
+
   $("message").textContent = "软件已卸载。";
 }
 
@@ -844,8 +963,16 @@ function resetEditor(){
   $("preview").removeAttribute("srcdoc");
 
   $("message").textContent = "";
+
   renderIcons();
 }
+
+/* Escape 返回 */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && unfolded){
+    goHome();
+  }
+});
 
 /* 初始化 */
 loadApps();
